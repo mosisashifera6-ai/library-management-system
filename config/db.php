@@ -18,10 +18,12 @@ try {
         PDO::ERRMODE_EXCEPTION
     );
 
-    echo "Database connected successfully!";
+    $conn->setAttribute(
+        PDO::ATTR_DEFAULT_FETCH_MODE,
+        PDO::FETCH_ASSOC
+    );
 
 } catch (PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
+    error_log($e->getMessage());
+    die("Database connection failed.");
 }
-
-?>
