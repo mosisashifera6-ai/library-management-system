@@ -1,22 +1,13 @@
+<?php
+require_once __DIR__ . "/includes/session.php";
+$isLoggedIn = isset($_SESSION["user_id"]);
+$role = $_SESSION["role"] ?? null;
+$dashboard = ["admin"=>"admin/dashboard.php","librarian"=>"librarian/dashboard.php","lecturer"=>"lecturer/dashboard.php","student"=>"student/dashboard.php"];
+?>
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Library Management System</title>
-</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>University Library | Library Management System</title><link rel="stylesheet" href="assets/css/style.css"></head>
 <body>
-
-    <h1>Welcome to Library Management System</h1>
-    <p>Ambo University, Woliso Campus</p>
-
-    <?php
-        echo "PHP is working successfully!";
-        require_once "config/db.php";
-
-echo "Library Management System";
-echo "<br>";
-echo "Database connected successfully!";
-    ?>
-
-</body>
-</html>
+<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">AU</span><span>University Library<br><small style="font-weight:400;color:#cbd5e1">Woliso Campus</small></span></a><nav class="nav-links"><a href="#services">Services</a><a href="#about">About</a><?php if($isLoggedIn && isset($dashboard[$role])): ?><a class="btn btn-primary" href="<?= htmlspecialchars($dashboard[$role]) ?>">Open Dashboard</a><?php else: ?><a href="auth/login.php">Login</a><a class="btn btn-primary" href="auth/register.php">Student Sign Up</a><?php endif; ?></nav></header>
+<main><section class="hero"><div><div class="eyebrow">Knowledge • Discovery • Opportunity</div><h1>Your Gateway to Knowledge and Learning.</h1><p>Discover books, access academic resources, and manage your library activities through one convenient university library platform.</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px"><a class="btn btn-primary" href="auth/login.php">Access Your Account</a><a class="btn btn-outline" href="#services">Explore Services</a></div></div><aside class="hero-panel"><div class="eyebrow">Library services</div><div class="hero-stat"><strong>Book Discovery</strong><span>Search collection</span></div><div class="hero-stat"><strong>Borrowing</strong><span>Track your loans</span></div><div class="hero-stat"><strong>Digital Resources</strong><span>Study anywhere</span></div><div class="hero-stat"><strong>Reservations</strong><span>Plan your reading</span></div></aside></section>
+<section class="section" id="services"><div class="section-heading"><div class="eyebrow">What you can do</div><h2>Library services in one place</h2><p class="muted">A simple digital experience for students, lecturers, librarians and administrators.</p></div><div class="feature-grid"><article class="feature-card"><div class="feature-icon">⌕</div><h3>Find books</h3><p class="muted">Explore the library collection and locate learning materials.</p></article><article class="feature-card"><div class="feature-icon">▣</div><h3>Manage borrowing</h3><p class="muted">View loan details, due dates and borrowing history.</p></article><article class="feature-card"><div class="feature-icon">▤</div><h3>Digital resources</h3><p class="muted">Access academic materials and approved digital content.</p></article></div></section>
+<section class="section" id="about" style="background:#eaf0f6"><div class="section-heading"><div class="eyebrow">About the platform</div><h2>Supporting the campus learning community</h2><p class="muted">The Integrated Library Management System helps organize library services and makes academic resources easier to manage and discover.</p></div></section></main><footer class="site-footer">© <?= date("Y") ?> University Library Management System · Woliso Campus</footer><script src="assets/js/script.js"></script></body></html>
