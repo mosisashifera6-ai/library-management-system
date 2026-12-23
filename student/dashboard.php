@@ -57,21 +57,23 @@ $studentName = htmlspecialchars($_SESSION["full_name"] ?? "Student", ENT_QUOTES,
         <div class="student-module-grid">
             <?php
             $items = [
-                ["01", "Search books", "Discover books in the library collection.", "⌕"],
-                ["02", "Digital resources", "Explore academic and digital learning materials.", "▤"],
-                ["03", "Borrowed books", "Review books issued to your student account.", "▣"],
-                ["04", "Reservations", "Keep track of your book reservation requests.", "↗"],
-                ["05", "My downloads", "Review your downloaded learning resources.", "↓"],
-                ["06", "Notifications", "Stay informed about library updates.", "◉"],
-                ["07", "My profile", "Review your student account information.", "◎"]
+                ["01", "Search books", "Discover books in the library collection.", "⌕", "search-books.php", "OPEN CATALOGUE"],
+                ["02", "Digital resources", "Explore academic and digital learning materials.", "▤", null, "COMING SOON"],
+                ["03", "Borrowed books", "Review books issued to your student account.", "▣", null, "COMING SOON"],
+                ["04", "Reservations", "Keep track of your book reservation requests.", "↗", null, "COMING SOON"],
+                ["05", "My downloads", "Review your downloaded learning resources.", "↓", null, "COMING SOON"],
+                ["06", "Notifications", "Stay informed about library updates.", "◉", null, "COMING SOON"],
+                ["07", "My profile", "Review your student account information.", "◎", null, "COMING SOON"]
             ];
-            foreach ($items as [$number, $title, $description, $icon]):
+            foreach ($items as [$number, $title, $description, $icon, $href, $status]):
             ?>
                 <article class="student-module">
+                    <?php if ($href): ?><a class="student-module-link" href="<?= htmlspecialchars($href, ENT_QUOTES, "UTF-8") ?>" aria-label="<?= htmlspecialchars($title, ENT_QUOTES, "UTF-8") ?>"><?php endif; ?>
                     <div class="module-top"><span><?= $number ?></span><span class="module-icon" aria-hidden="true"><?= $icon ?></span></div>
                     <h3><?= htmlspecialchars($title, ENT_QUOTES, "UTF-8") ?></h3>
                     <p><?= htmlspecialchars($description, ENT_QUOTES, "UTF-8") ?></p>
-                    <span class="module-status">MODULE COMING SOON</span>
+                    <span class="module-status"><?= htmlspecialchars($status, ENT_QUOTES, "UTF-8") ?></span>
+                    <?php if ($href): ?></a><?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>
