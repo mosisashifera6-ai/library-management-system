@@ -239,6 +239,11 @@ function h($value): string {
                         <span><strong>Issue a book</strong><small>Assign an available copy to a student</small></span>
                         <b>→</b>
                     </a>
+                    <a class="librarian-action-link" href="return-book.php">
+                        <span class="action-icon">↩</span>
+                        <span><strong>Receive a returned book</strong><small>Record a return and update copy availability</small></span>
+                        <b>→</b>
+                    </a>
                     <a class="librarian-action-link" href="../index.php">
                         <span class="action-icon">▤</span>
                         <span><strong>Browse library catalogue</strong><small>Open the public book collection</small></span>
