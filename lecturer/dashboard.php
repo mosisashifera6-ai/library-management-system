@@ -1,75 +1,7 @@
-
 <?php
-
 require_once __DIR__ . "/../includes/auth.php";
-
-// Check whether the user is logged in
-if (!isLoggedIn()) {
-    header("Location: ../auth/login.php");
-    exit;
-}
-
-// Only lecturers can access this page
-if (!hasRole("lecturer")) {
-    http_response_code(403);
-    exit("Access denied. Lecturers only.");
-}
-
-// Generate CSRF token
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-
+if (!isLoggedIn()) { header("Location: ../auth/login.php"); exit; }
+if (!hasRole("lecturer")) { http_response_code(403); exit("Access denied."); }
+if (empty($_SESSION["csrf_token"])) { $_SESSION["csrf_token"] = bin2hex(random_bytes(32)); }
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecturer Dashboard - Library Management System</title>
-</head>
-
-<body>
-
-    <h1>Library Management System</h1>
-
-    <h2>Lecturer Dashboard</h2>
-
-    <hr>
-
-    <h3>
-        Welcome, <?= htmlspecialchars($_SESSION["full_name"]) ?>!
-    </h3>
-
-    <p>Welcome to your lecturer account.</p>
-
-    <h3>Lecturer Services</h3>
-
-    <ul>
-        <li><a href="#">Upload Course Materials</a></li>
-        <li><a href="#">Manage My Resources</a></li>
-        <li><a href="#">View Uploaded Resources</a></li>
-        <li><a href="#">Check Approval Status</a></li>
-        <li><a href="#">View Notifications</a></li>
-        <li><a href="#">My Profile</a></li>
-    </ul>
-
-    <hr>
-
-    <form action="../auth/logout.php" method="POST">
-
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>"
-        >
-
-        <button type="submit">Logout</button>
-
-    </form>
-
-</body>
-
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecturer Dashboard | University Library</title><link rel="stylesheet" href="../assets/css/style.css"></head><body class="dashboard-layout"><header class="dash-top"><a class="brand" href="../index.php"><span class="brand-mark">AU</span><span>University Library</span></a><form class="logout-form" action="../auth/logout.php" method="POST"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>"><button type="submit">Sign out</button></form></header><main class="dash-main"><div class="dash-heading"><div><div class="eyebrow">Academic resources</div><h1>Lecturer Dashboard</h1><p class="muted">Welcome, <?= htmlspecialchars($_SESSION["full_name"]) ?>.</p></div><a class="btn btn-primary" href="../index.php">Visit home</a></div><div class="dash-grid"><?php $items=["Upload Course Materials","Manage My Resources","View Uploaded Resources","Check Approval Status","Notifications","My Profile"]; foreach($items as $item): ?><article class="dashboard-card"><h3><?= htmlspecialchars($item) ?></h3><p>Open this section to manage and review library information.</p><a href="<?= $item === "Issue Books" ? "issue-book.php" : "#" ?>">Open section →</a></article><?php endforeach; ?></div></main></body></html>
