@@ -31,13 +31,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $dept->execute([":id"=>$departmentId]);
                 if (!$dept->fetch()) { throw new Exception("Selected department is unavailable."); }
                 $hash = password_hash($password, PASSWORD_DEFAULT);
-                $user = $conn->prepare("INSERT INTO users (full_name,email,password_hash,role,status) VALUES (:name,:email,:hash,'student','inactive')");
+                $user = $conn->prepare("INSERT INTO users (full_name,email,password_hash,role,status) VALUES (:name,:email,:hash,'student','active')");
                 $user->execute([":name"=>$name,":email"=>$email,":hash"=>$hash]);
                 $userId = $conn->lastInsertId();
                 $profile = $conn->prepare("INSERT INTO student_profiles (user_id,department_id,student_number,year_of_study,admission_year) VALUES (:uid,:dept,:number,:year,:admission)");
                 $profile->execute([":uid"=>$userId,":dept"=>$departmentId,":number"=>$studentNumber,":year"=>$year,":admission"=>$admissionYear]);
                 $conn->commit();
-                $success = "Registration received. Your account is inactive until a library administrator verifies your student information and activates it. You can sign in after approval.";
+                $success = "Registration successful! Your student account is active. You can now sign in to access your student dashboard.";
                 $_POST = [];
             } catch (PDOException $e) {
                 if ($conn->inTransaction()) { $conn->rollBack(); }
