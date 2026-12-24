@@ -28,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
  } catch (RuntimeException $e) { $error = $e->getMessage(); }
  catch (PDOException $e) { error_log("[Book copies] ".$e->getMessage()); $error = $e->getCode()==="23000" ? "That accession number is already registered." : "Unable to save the copy. Check the database."; }
 }
-if (isset($_GET["edit"]) && ctype_digit((string)$_GET["edit"])) { $s=$conn->prepare("SELECT id,accession_number,shelf_location FROM book_copies WHERE id=:id"); $s->execute([":id"]=> (int)$_GET["edit"]); $edit=$s->fetch() ?: null; }
+if (isset($_GET["edit"]) && ctype_digit((string)$_GET["edit"])) { $s=$conn->prepare("SELECT id,accession_number,shelf_location FROM book_copies WHERE id=:id"); $s->execute([":id" => (int)$_GET["edit"]]); $edit=$s->fetch() ?: null; }
 $books=$conn->query("SELECT id,title,author FROM books ORDER BY title")->fetchAll();
 $term="%".$q."%";
 $s=$conn->prepare("SELECT bc.id,bc.accession_number,bc.shelf_location,bc.status,bc.created_at,b.title,b.author FROM book_copies bc JOIN books b ON b.id=bc.book_id WHERE (:q='' OR b.title LIKE :t OR b.author LIKE :a OR bc.accession_number LIKE :n OR bc.shelf_location LIKE :l OR bc.status LIKE :st) ORDER BY bc.id DESC");
