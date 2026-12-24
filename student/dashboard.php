@@ -7,9 +7,14 @@ if (empty($_SESSION["csrf_token"])) { $_SESSION["csrf_token"] = bin2hex(random_b
 
 function h($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8"); }
 $studentName = h($_SESSION["full_name"] ?? "Student");
-$studentId = (int)($_SESSION["user_id"] ?? 0);
+$userId = (int)($_SESSION["user_id"] ?? 0);
+$studentId = 0;
 $stats = ["borrowed" => 0, "overdue" => 0, "available" => 0];
 try {
+    $profileStmt = $conn->prepare("SELECT id FROM student_profiles WHERE user_id = :user_id LIMIT 1");
+    $profileStmt->execute([":user_id" => $userId]);
+    $studentId = (int)$profileStmt->fetchColumn();
+    if ($studentId > 0) {
     $stmt = $conn->prepare("SELECT COUNT(*) FROM book_loans WHERE student_id = :student_id AND status = 'borrowed'");
     $stmt->execute([":student_id" => $studentId]);
     $stats["borrowed"] = (int)$stmt->fetchColumn();
@@ -18,6 +23,7 @@ try {
     $stmt->execute([":student_id" => $studentId]);
     $stats["overdue"] = (int)$stmt->fetchColumn();
 
+    }
     $stats["available"] = (int)$conn->query("SELECT COUNT(*) FROM book_copies WHERE status = 'available'")->fetchColumn();
 } catch (PDOException $e) {
     error_log("[Student dashboard] Stats query failed: " . $e->getMessage());

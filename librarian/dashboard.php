@@ -62,7 +62,8 @@ try {
             b.title AS book_title,
             bc.accession_number
          FROM book_loans bl
-         INNER JOIN users u ON u.id = bl.student_id
+         INNER JOIN student_profiles sp ON sp.id = bl.student_id
+         INNER JOIN users u ON u.id = sp.user_id
          INNER JOIN book_copies bc ON bc.id = bl.copy_id
          INNER JOIN books b ON b.id = bc.book_id
          ORDER BY bl.id DESC

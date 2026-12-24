@@ -32,9 +32,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $conn->beginTransaction();
 
             $studentCheck = $conn->prepare(
-                "SELECT u.id FROM users u
-                 INNER JOIN student_profiles sp ON sp.user_id = u.id
-                 WHERE u.id = :id AND u.role = 'student' AND u.status = 'active'
+                "SELECT sp.id FROM student_profiles sp
+                 INNER JOIN users u ON u.id = sp.user_id
+                 WHERE sp.id = :id AND u.role = 'student' AND u.status = 'active'
                  FOR UPDATE"
             );
             $studentCheck->execute([":id" => $studentId]);
@@ -50,6 +50,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 throw new RuntimeException("This copy is no longer available. Refresh the page and select another copy.");
             }
 
+            $librarianStmt = $conn->prepare(
+                "SELECT id FROM librarian_profiles WHERE user_id = :user_id LIMIT 1 FOR UPDATE"
+            );
+            $librarianStmt->execute([":user_id" => (int)$_SESSION["user_id"]]);
+            $librarianProfileId = $librarianStmt->fetchColumn();
+            if (!$librarianProfileId) {
+                throw new RuntimeException("Your librarian profile is missing. Ask the administrator to complete your librarian profile.");
+            }
+
             $issueDate = date("Y-m-d");
             $dueDate = date("Y-m-d", strtotime("+" . $days . " days"));
 
@@ -60,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $insert->execute([
                 ":copy_id" => $copyId,
                 ":student_id" => $studentId,
-                ":issued_by" => (int)$_SESSION["user_id"],
+                ":issued_by" => (int)$librarianProfileId,
                 ":issue_date" => $issueDate,
                 ":due_date" => $dueDate
             ]);
@@ -88,7 +97,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $students = $conn->query(
-    "SELECT u.id, u.full_name, u.email, sp.student_number
+    "SELECT sp.id, u.full_name, u.email, sp.student_number
      FROM users u INNER JOIN student_profiles sp ON sp.user_id = u.id
      WHERE u.role = 'student' AND u.status = 'active'
      ORDER BY u.full_name"

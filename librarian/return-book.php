@@ -44,7 +44,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $sql = "SELECT bl.id, bl.issue_date, bl.due_date, bl.status, u.full_name student_name,
                b.title book_title, bc.accession_number, bc.shelf_location
         FROM book_loans bl
-        INNER JOIN users u ON u.id=bl.student_id
+        INNER JOIN student_profiles sp ON sp.id=bl.student_id
+        INNER JOIN users u ON u.id=sp.user_id
         INNER JOIN book_copies bc ON bc.id=bl.copy_id
         INNER JOIN books b ON b.id=bc.book_id
         WHERE bl.status IN ('borrowed','overdue')
